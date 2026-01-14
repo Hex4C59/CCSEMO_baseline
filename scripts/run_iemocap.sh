@@ -4,7 +4,7 @@
 
 
 DATASET="iemocap"
-FEATURE_TYPE="wavlm_large"
+FEATURE_TYPE="wav2vec_large"
 LAYER="fusion_layer"
 
 GPU=0
@@ -21,7 +21,7 @@ NUM_HEADS=4
 NUM_LAYERS=2
 DROPOUT=0.3
 
-NUM_CLASSES=7
+NUM_CLASSES=4
 
 USE_CLASS_WEIGHT=true  
 

@@ -6,7 +6,7 @@ DATASET="msp"
 FEATURE_TYPE="wavlm_large"
 LAYER="fusion_layer"
 
-GPU=0
+GPU=1
 SEED=42
 
 BATCH_SIZE=16

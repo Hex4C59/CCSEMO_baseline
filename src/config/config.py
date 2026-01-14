@@ -4,55 +4,57 @@
 """
 
 import argparse
+import os
+from pathlib import Path
 
 EMOTION_LABELS = {
     # 4-class: neutral, happy, sad, angry
     "iemocap_4class": {
-        "neu": 0,
-        "hap": 1,
-        "exc": 1,  # exc -> happy
-        "sad": 2,
-        "ang": 3,
+        "neutral": 0,
+        "happiness": 1,
+        "excitement": 1,  # exc -> happy
+        "sadness": 2,
+        "anger": 3,
     },
     # 7-class: neutral, happy, sad, angry, disgust, fear, surprise
     "iemocap_7class": {
-        "neu": 0,
-        "hap": 1,
-        "exc": 1,  # exc -> happy
-        "sad": 2,
-        "ang": 3,
-        "dis": 4,
-        "fea": 5,
-        "sur": 6,
+        "neutral": 0,
+        "happiness": 1,
+        "excitement": 1,  # exc -> happy
+        "sadness": 2,
+        "anger": 3,
+        "disgust": 4,
+        "fear": 5,
+        "surprise": 6,
     },
     # Ignored IEMOCAP labels: fru, oth, xxx
     "msp_4class": {
-        "N": 0,
-        "H": 1,
-        "S": 2,
-        "A": 3,
+        "neutral": 0,
+        "happiness": 1,
+        "sadness": 2,
+        "anger": 3,
     },
     "msp_7class": {
-        "N": 0,
-        "H": 1,
-        "S": 2,
-        "A": 3,
-        "D": 4,
-        "F": 5,
-        "U": 6,
+        "neutral": 0,
+        "happiness": 1,
+        "sadness": 2,
+        "anger": 3,
+        "disgust": 4,
+        "fear": 5,
+        "surprise": 6,
     },
     # Ignored MSP labels: C, O, X
     "ccsemo_4class": {
         "neutral": 0,
-        "happy": 1,
-        "sad": 2,
-        "angry": 3,
+        "happiness": 1,
+        "sadness": 2,
+        "anger": 3,
     },
     "ccsemo_7class": {
         "neutral": 0,
-        "happy": 1,
-        "sad": 2,
-        "angry": 3,
+        "happiness": 1,
+        "sadness": 2,
+        "anger": 3,
         "disgust": 4,
         "fear": 5,
         "surprise": 6,
@@ -67,7 +69,7 @@ FEATURE_DIM = {
 
 DATASET_CONFIG = {
     "iemocap": {
-        "csv_path": "/mnt/shareEEEx/yangyudong/workspace/emotion_classification/prepared/files/iemocap_label.csv",
+        "csv_path": "/mnt/shareEEx/liuyang/code/CCSEMO_baseline/prepared/files/iemocap_label.csv",
         "sessions": ["Session1", "Session2", "Session3", "Session4", "Session5"],
         "num_classes": 4,
         "cv_type": "session",  # 5-fold
@@ -78,16 +80,30 @@ DATASET_CONFIG = {
         "cv_type": "fold",  # 5-fold
     },
     "msp": {
-        "csv_path": "/mnt/shareEEEx/yangyudong/workspace/emotion_classification/prepared/files/msp-1.0_label.csv",
+        "csv_path": "/mnt/shareEEx/liuyang/code/CCSEMO_baseline/prepared/files/msp-1.0_label.csv",
         "num_classes": 4,
         "cv_type": "split_set",  # Train/Validation/Test
     },
 }
 
-FEATURE_ROOT = "/tmp/datasets_emotion"
+
+def _default_feature_root():
+    env_root = os.environ.get("FEATURE_ROOT")
+    if env_root:
+        return env_root
+
+    project_root = Path(__file__).resolve().parents[2]
+    local_data = project_root / "data"
+    if local_data.exists():
+        return str(local_data)
+
+    return "/tmp/data"
 
 
-def get_args():
+FEATURE_ROOT = _default_feature_root()
+
+
+def get_args():  # noqa: ANN201
     parser = argparse.ArgumentParser(description="Emotion Classification")
 
     parser.add_argument(

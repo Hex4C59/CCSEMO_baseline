@@ -7,12 +7,14 @@ requires-python = ">=3.12"
 dependencies = [
     "matplotlib>=3.10.8",
     "numpy>=2.4.0",
+    "nvitop>=1.6.1",
     "pandas>=2.3.3",
     "scikit-learn>=1.8.0",
     "seaborn>=0.13.2",
     "torch==2.6.0",
     "torchaudio==2.6.0",
     "tqdm>=4.67.1",
+    "transformers>=4.57.3",
 ]
 
 [[tool.uv.index]]

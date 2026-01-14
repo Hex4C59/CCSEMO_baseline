@@ -47,3 +47,6 @@ wandb/
 prepared/
 weight/
 s3prl/
+pretrained_model/
+data/
+tmp/

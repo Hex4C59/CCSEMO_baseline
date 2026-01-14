@@ -39,6 +39,8 @@ class EmotionDataset(Dataset):
         self.cache = {}
 
         self.samples = []
+        missing_count = 0
+
         for _, row in df.iterrows():
             emotion = row["discrete_emotion"]
             if emotion not in label_map:
@@ -51,22 +53,41 @@ class EmotionDataset(Dataset):
             feature_filename = f"{audio_name}.p"
 
             if use_fusion_layers:
-                self.samples.append(
-                    {
-                        "feature_file_12": os.path.join(feature_path_12, feature_filename),
-                        "feature_file_last": os.path.join(feature_path_last, feature_filename),
-                        "label": label_map[emotion],
-                        "name": audio_name,
-                    }
-                )
+                path_12 = os.path.join(feature_path_12, feature_filename)
+                path_last = os.path.join(feature_path_last, feature_filename)
+                if os.path.exists(path_12) and os.path.exists(path_last):
+                    self.samples.append(
+                        {
+                            "feature_file_12": path_12,
+                            "feature_file_last": path_last,
+                            "label": label_map[emotion],
+                            "name": audio_name,
+                        }
+                    )
+                else:
+                    missing_count += 1
             else:
-                self.samples.append(
-                    {
-                        "feature_file": os.path.join(feature_path, feature_filename),
-                        "label": label_map[emotion],
-                        "name": audio_name,
-                    }
-                )
+                path_single = os.path.join(feature_path, feature_filename)
+                if os.path.exists(path_single):
+                    self.samples.append(
+                        {
+                            "feature_file": path_single,
+                            "label": label_map[emotion],
+                            "name": audio_name,
+                        }
+                    )
+                else:
+                    missing_count += 1
+
+        if len(self.samples) == 0:
+            raise FileNotFoundError(
+                f"No feature files found. Checked feature_path={feature_path}, "
+                f"feature_path_12={feature_path_12}, feature_path_last={feature_path_last}. "
+                "Ensure FEATURE_ROOT points to the directory that contains the extracted features."
+            )
+
+        if missing_count > 0:
+            print(f"[Warning] Skipped {missing_count} samples due to missing feature files.")
 
         if preload:
             for sample in self.samples:

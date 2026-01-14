@@ -405,7 +405,7 @@ def run_single_split(args, logger, exp_dir, timestamp):
     return results_summary
 
 
-def main():
+def main() -> None:
     args = get_args()
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
